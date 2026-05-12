@@ -1,0 +1,375 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Убегающая кнопка</title>
+ <style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: #111827;
+    color: white;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  body.screen-shake {
+    animation: screen-shake 0.24s ease;
+  }
+
+  body.flash::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at center, rgba(255, 245, 180, 0.4), rgba(255, 120, 60, 0.25) 45%, rgba(0, 0, 0, 0) 80%);
+    animation: flash-bang 0.2s ease-out;
+    z-index: 20;
+  }
+
+  .game-ui {
+    position: absolute;
+    top: 30px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    color: white;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 40px;
+  }
+
+  .panel {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-top: 16px;
+    font-size: 24px;
+  }
+
+  #runaway-btn.explode {
+    animation: explode 0.26s ease;
+    background: #f97316;
+    filter: drop-shadow(0 0 12px rgba(249, 115, 22, 0.75));
+  }
+
+  #runaway-btn::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+
+  #runaway-btn.explode::after {
+    opacity: 1;
+    animation: burst 0.36s ease-out forwards;
+  }
+
+  @keyframes explode {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.45) rotate(-10deg); }
+    65% { transform: scale(0.92) rotate(8deg); }
+    100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(0, 0, 0, 0)); }
+  }
+
+  @keyframes burst {
+    0% {
+      transform: translate(-50%, -50%) scale(0.2);
+      box-shadow:
+        0 0 0 0 #facc15,
+        0 0 0 0 #fb923c,
+        0 0 0 0 #ef4444,
+        0 0 0 0 #fde047,
+        0 0 0 0 #fb7185,
+        0 0 0 0 #f59e0b,
+        0 0 0 0 #eab308,
+        0 0 0 0 #dc2626;
+    }
+    100% {
+      transform: translate(-50%, -50%) scale(1);
+      box-shadow:
+        0 -62px 0 -8px #facc15,
+        62px 0 0 -8px #fb923c,
+        0 62px 0 -8px #ef4444,
+        -62px 0 0 -8px #fde047,
+        44px -44px 0 -8px #fb7185,
+        44px 44px 0 -8px #f59e0b,
+        -44px 44px 0 -8px #eab308,
+        -44px -44px 0 -8px #dc2626;
+    }
+  }
+
+  @keyframes screen-shake {
+    0% { transform: translate(0, 0); }
+    20% { transform: translate(-4px, 2px); }
+    40% { transform: translate(4px, -2px); }
+    60% { transform: translate(-3px, -1px); }
+    80% { transform: translate(3px, 2px); }
+    100% { transform: translate(0, 0); }
+  }
+
+  @keyframes flash-bang {
+    0% { opacity: 0.95; }
+    100% { opacity: 0; }
+  }
+
+  #message {
+    margin-top: 16px;
+    font-size: 20px;
+    color: #cbd5e1;
+  }
+
+  #runaway-btn,
+  #restart-btn {
+    position: absolute;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    font-size: 20px;
+    transition: left 0.2s ease, top 0.2s ease, background 0.15s ease, transform 0.15s ease;
+  }
+
+  #runaway-btn {
+    left: 45%;
+    top: 50%;
+    width: 220px;
+    height: 64px;
+    padding: 16px 28px;
+    background: #22c55e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  #restart-btn {
+    left: 50%;
+    top: 65%;
+    transform: translateX(-50%);
+    padding: 16px 28px;
+    background: #2563eb;
+    display: none;
+  }
+</style>
+
+
+</head>
+<body>
+  <div class="game-ui">
+    <h1>Поймай кнопку</h1>
+
+    <div class="panel">
+      <p id="score">Счет: 0</p>
+      <p id="best">Лучший: 0</p>
+      <p id="timer">Время: 30</p>
+    </div>
+
+    <p id="message">У тебя 30 секунд. Лови кнопку!</p>
+  </div>
+
+  <button id="runaway-btn">Поймай меня</button>
+  <button id="restart-btn">Играть снова</button>
+
+ 
+  startGame();
+
+      button.textContent = "Поймай меня";
+      moveButton();
+    }, 120);
+  });
+
+  <script>
+  const button = document.getElementById("runaway-btn");
+  const restartButton = document.getElementById("restart-btn");
+  const scoreText = document.getElementById("score");
+  const bestText = document.getElementById("best");
+  const timerText = document.getElementById("timer");
+  const messageText = document.getElementById("message");
+
+  const BEST_SCORE_STORAGE_KEY = "runawayBestScore";
+  let score = 0;
+  let bestScore = Number(localStorage.getItem(BEST_SCORE_STORAGE_KEY) || 0);
+  let timeLeft = 30;
+  let moveTimeout;
+  let timer;
+  let gameOver = false;
+  let escapeDelay = 180;
+  let scale = 1;
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const audioCtx = AudioCtx ? new AudioCtx() : null;
+
+  function moveButton() {
+    const maxX = window.innerWidth - button.offsetWidth;
+    const maxY = window.innerHeight - button.offsetHeight;
+    const randomX = Math.random() * maxX;
+    const randomY = Math.random() * maxY;
+
+    button.style.left = randomX + "px";
+    button.style.top = randomY + "px";
+  }
+
+  function playExplosionSound() {
+    if (!audioCtx) {
+      return;
+    }
+
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.12, audioCtx.sampleRate);
+    const channelData = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < channelData.length; i = i + 1) {
+      channelData[i] = Math.random() * 2 - 1;
+    }
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = noiseBuffer;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(1100, now);
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.2, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(180, now);
+    osc.frequency.exponentialRampToValueAtTime(45, now + 0.16);
+
+    osc.connect(filter);
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start(now);
+    noise.start(now);
+    osc.stop(now + 0.17);
+    noise.stop(now + 0.13);
+  }
+
+  function updateDifficulty() {
+    escapeDelay = Math.max(70, 180 - score * 8);
+    scale = Math.max(0.65, 1 - Math.floor(score / 4) * 0.05);
+    button.style.transform = "scale(" + scale + ")";
+  }
+
+  function startTimer() {
+    timer = setInterval(function () {
+      timeLeft = timeLeft - 1;
+      timerText.textContent = "Время: " + timeLeft;
+
+      if (timeLeft <= 0) {
+        endGame();
+      }
+    }, 1000);
+  }
+
+  function startGame() {
+    clearInterval(timer);
+    clearTimeout(moveTimeout);
+
+    score = 0;
+    timeLeft = 30;
+    gameOver = false;
+    escapeDelay = 180;
+    scale = 1;
+
+    scoreText.textContent = "Счет: " + score;
+    bestText.textContent = "Лучший: " + bestScore;
+    timerText.textContent = "Время: 30";
+    messageText.textContent = "У тебя 30 секунд. Лови кнопку!";
+
+    button.style.display = "flex";
+    button.style.background = "#22c55e";
+    button.textContent = "Поймай меня";
+    button.style.left = "45%";
+    button.style.top = "50%";
+    button.style.transform = "scale(1)";
+
+    restartButton.style.display = "none";
+
+    startTimer();
+  }
+
+  function endGame() {
+    clearInterval(timer);
+    clearTimeout(moveTimeout);
+    gameOver = true;
+
+    button.style.display = "none";
+    messageText.textContent = "Игра окончена! Твой результат: " + score + ". Лучший: " + bestScore;
+    restartButton.style.display = "block";
+  }
+
+  button.addEventListener("mouseenter", function () {
+    if (gameOver) {
+      return;
+    }
+
+    clearTimeout(moveTimeout);
+    moveTimeout = setTimeout(function () {
+      moveButton();
+    }, escapeDelay);
+  });
+
+  button.addEventListener("mouseleave", function () {
+    clearTimeout(moveTimeout);
+  });
+
+  button.addEventListener("pointerdown", function () {
+    if (gameOver) {
+      return;
+    }
+
+    clearTimeout(moveTimeout);
+
+    score = score + 1;
+    scoreText.textContent = "Счет: " + score;
+    if (score > bestScore) {
+      bestScore = score;
+      localStorage.setItem(BEST_SCORE_STORAGE_KEY, String(bestScore));
+      bestText.textContent = "Лучший: " + bestScore;
+    }
+
+    button.classList.add("explode");
+    document.body.classList.add("screen-shake");
+    document.body.classList.add("flash");
+    button.style.background = "#ef4444";
+    playExplosionSound();
+
+    updateDifficulty();
+
+    setTimeout(function () {
+      button.classList.remove("explode");
+      document.body.classList.remove("screen-shake");
+      document.body.classList.remove("flash");
+      button.style.background = "#22c55e";
+      button.textContent = "Поймай меня";
+      moveButton();
+    }, 120);
+  });
+
+  restartButton.addEventListener("click", function () {
+    startGame();
+  });
+
+  startGame();
+</script>
+
+</html>
